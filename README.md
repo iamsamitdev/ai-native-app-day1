@@ -1,36 +1,220 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Native App
+
+โปรเจกต์ Full-stack Web Application สร้างด้วย **Next.js 16** พร้อม TypeScript, Tailwind CSS v4 และ shadcn/ui — พัฒนาในหลักสูตร **Next.js 16: The AI-Native Developer Masterclass**
+
+---
+
+## Tech Stack
+
+| เทคโนโลยี | เวอร์ชัน | หน้าที่ |
+|-----------|---------|--------|
+| [Next.js](https://nextjs.org) | 16.1.6 | Full-stack React Framework |
+| [React](https://react.dev) | 19.2.3 | UI Library |
+| [TypeScript](https://www.typescriptlang.org) | ^5 | Type Safety |
+| [Tailwind CSS](https://tailwindcss.com) | ^4 | Utility-first CSS |
+| [shadcn/ui](https://ui.shadcn.com) | ^4 | Component Library |
+| [Radix UI](https://www.radix-ui.com) | ^1.4.3 | Accessible Primitives |
+| [Lucide React](https://lucide.dev) | ^0.577.0 | Icon Library |
+| [clsx](https://github.com/lukeed/clsx) + [tailwind-merge](https://github.com/dcastil/tailwind-merge) | latest | Class Name Utilities |
+
+---
+
+## Requirements
+
+ก่อนเริ่มต้น ให้ตรวจสอบว่าติดตั้งเครื่องมือต่อไปนี้แล้ว:
+
+- **Node.js** LTS version 20+
+- **npm** (มากับ Node.js)
+- **Git**
+- **VS Code** (แนะนำ Extensions: ESLint, Prettier, Tailwind CSS IntelliSense)
+
+ตรวจสอบเวอร์ชันด้วยคำสั่ง:
+
+```bash
+node --version
+npm --version
+git --version
+```
+
+---
 
 ## Getting Started
 
-First, run the development server:
+### 1. Clone โปรเจกต์
+
+```bash
+git clone <repository-url>
+cd ai-native-app
+```
+
+### 2. ติดตั้ง Dependencies
+
+```bash
+npm install
+```
+
+### 3. ตั้งค่า Environment Variables
+
+สร้างไฟล์ `.env` ที่ root ของโปรเจกต์:
+
+```env
+# Database (Neon PostgreSQL)
+DATABASE_URL="postgresql://..."
+
+# Better Auth
+BETTER_AUTH_SECRET="your-secret-key"
+BETTER_AUTH_URL="http://localhost:3000"
+
+# OAuth Providers (optional)
+GOOGLE_CLIENT_ID=""
+GOOGLE_CLIENT_SECRET=""
+GITHUB_CLIENT_ID=""
+GITHUB_CLIENT_SECRET=""
+```
+
+### 4. รัน Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+เปิดเบราว์เซอร์ไปที่ [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Available Scripts
+
+```bash
+npm run dev      # รัน development server (พร้อม Turbopack)
+npm run build    # Build สำหรับ production
+npm run start    # รัน production server
+npm run lint     # ตรวจสอบ ESLint
+```
+
+---
+
+## Project Structure
+
+```
+ai-native-app/
+├── app/
+│   ├── layout.tsx                      ← Root Layout (html, body, fonts, globals.css)
+│   ├── globals.css                     ← Design System (oklch, dark mode)
+│   │
+│   ├── (landing)/                      ← Route Group: Landing Page
+│   │   ├── page.tsx                    ← Server Component + Metadata
+│   │   ├── Navbar.tsx                  ← Client Component (dark mode toggle)
+│   │   ├── Hero.tsx                    ← Hero section
+│   │   ├── Features.tsx                ← Features cards
+│   │   ├── About.tsx                   ← About section
+│   │   ├── TechStack.tsx               ← Tech badges
+│   │   ├── Team.tsx                    ← Team members
+│   │   ├── Testimonial.tsx             ← Reviews
+│   │   └── Footer.tsx                  ← Footer
+│   │
+│   ├── (auth)/auth/                    ← Route Group: Authentication
+│   │   ├── layout.tsx                  ← Split-screen layout
+│   │   ├── auth-branding.tsx           ← Animated branding
+│   │   ├── signin/page.tsx             ← Sign In page
+│   │   ├── signup/page.tsx             ← Sign Up page
+│   │   └── forgot-password/page.tsx   ← Forgot Password page
+│   │
+│   ├── (main)/                         ← Route Group: Authenticated Pages
+│   │   ├── layout.tsx                  ← Shared header + navigation
+│   │   └── dashboard/page.tsx         ← Dashboard page
+│   │
+│   └── api/auth/[...all]/route.ts      ← Better Auth API Handler
+│
+├── components/
+│   └── ui/                             ← shadcn/ui components
+│       ├── button.tsx
+│       ├── card.tsx
+│       ├── input.tsx
+│       └── label.tsx
+│
+├── lib/
+│   ├── auth.ts                         ← Better Auth Server Config
+│   ├── auth-client.ts                  ← Better Auth Client
+│   ├── prisma.ts                       ← Prisma Client Singleton
+│   └── utils.ts                        ← cn() utility
+│
+├── prisma/
+│   └── schema.prisma                   ← Database Schema
+│
+├── .env                                ← Environment Variables
+├── next.config.ts                      ← Next.js Config
+└── package.json
+```
+
+> **Route Groups** `(landing)`, `(auth)`, `(main)` จะไม่ปรากฏใน URL — ใช้สำหรับจัดกลุ่ม routes และแยก layouts เท่านั้น
+
+---
+
+## Key Concepts
+
+### Server Components vs Client Components
+
+ใน App Router ทุก component เป็น **Server Component** โดย default ใช้ `"use client"` เมื่อต้องการ:
+
+- `useState`, `useEffect`, `useRef` (React Hooks)
+- Event handlers (`onClick`, `onChange`)
+- Browser-only APIs (`window`, `document`)
+
+```tsx
+// Server Component (default) — ไม่ต้องประกาศ
+export default async function Page() {
+  const data = await fetch("https://api.example.com/data")
+  return <div>...</div>
+}
+
+// Client Component — ต้องประกาศ
+"use client"
+import { useState } from "react"
+export default function Counter() {
+  const [count, setCount] = useState(0)
+  return <button onClick={() => setCount(count + 1)}>{count}</button>
+}
+```
+
+### shadcn/ui
+
+shadcn/ui ไม่ใช่ library แบบดั้งเดิม — โค้ด component จะถูก **copy มาไว้ในโปรเจกต์โดยตรง** ทำให้แก้ไขได้เต็มที่
+
+```bash
+# เพิ่ม component ใหม่
+npx shadcn@latest add <component-name>
+
+# ตัวอย่าง
+npx shadcn@latest add button card input label
+```
+
+---
+
+## Online Services
+
+| บริการ | ลิงก์ | หน้าที่ |
+|-------|------|--------|
+| Neon | https://neon.tech | PostgreSQL Serverless Database |
+| Google Cloud Console | https://console.cloud.google.com | Google OAuth |
+| GitHub Settings | https://github.com/settings/developers | GitHub OAuth |
+| LINE Developers | https://developers.line.biz | LINE Login |
+
+---
 
 ## Learn More
 
-To learn more about Next.js, take a look at the following resources:
+- [Next.js Documentation](https://nextjs.org/docs)
+- [App Router Guide](https://nextjs.org/docs/app)
+- [React Server Components](https://react.dev/blog/2023/03/22/react-labs-what-we-have-been-working-on-march-2023)
+- [shadcn/ui Documentation](https://ui.shadcn.com)
+- [Tailwind CSS v4](https://tailwindcss.com/docs)
+- [Better Auth](https://www.better-auth.com)
+- [Prisma Documentation](https://www.prisma.io/docs)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+วิธีที่ง่ายที่สุดในการ deploy คือใช้ [Vercel Platform](https://vercel.com/new) จากทีมผู้สร้าง Next.js
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+อย่าลืมตั้งค่า Environment Variables บน Vercel Dashboard ให้ครบก่อน deploy
